@@ -37,7 +37,24 @@ import { TypeOrmModule } from "@nestjs/typeorm";
       }),
     }),
 
-    // Keep your existing application modules here.
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+
+      useFactory: (config: ConfigService) => ({
+        type: "better-sqlite3",
+
+        database: config.getOrThrow<string>("DB_PATH"),
+
+        autoLoadEntities: true,
+        synchronize: false,
+
+        prepareDatabase: (db) => {
+          db.pragma("journal_mode = WAL");
+          db.pragma("foreign_keys = ON");
+          db.pragma("busy_timeout = 5000");
+        },
+      }),
+    }),
   ],
 
   controllers: [UsersController],
